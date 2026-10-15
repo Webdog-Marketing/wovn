@@ -12,22 +12,24 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  let savedToAirtable = false;
   try {
     await createEnquiry(body);
+    savedToAirtable = true;
   } catch (err) {
+    // Logged with the real reason (visible in Vercel's runtime logs).
     console.error(err);
+  }
+
+  // Always try to email as well, so an enquiry is never lost if Airtable is
+  // down, over its monthly quota, or misconfigured.
+  const emailed = await sendEnquiryNotification(body, savedToAirtable);
+
+  if (!savedToAirtable && !emailed) {
     return NextResponse.json(
       { error: "Something went wrong saving your enquiry. Please try again." },
       { status: 500 }
     );
-  }
-
-  // The enquiry is safely saved at this point — a failed notification email
-  // shouldn't turn into an error the visitor sees.
-  try {
-    await sendEnquiryNotification(body);
-  } catch (err) {
-    console.error("Enquiry notification email failed:", err);
   }
 
   return NextResponse.json({ ok: true });

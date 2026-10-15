@@ -155,7 +155,7 @@ export default function EnquirePage() {
           <SelectField
             label="Do you already have a logo and brand guidelines?"
             name="hasLogo"
-            options={["Yes, fully developed", "Yes, but needs work", "No, starting from scratch"]}
+            options={["Yes (fully developed)", "Yes (needs work)", "No (starting from scratch)"]}
           />
 
           <TextAreaField
@@ -175,12 +175,12 @@ export default function EnquirePage() {
           <SelectField
             label="Timeline"
             name="timeline"
-            options={["Within a month", "1–3 months", "3–6 months", "No fixed date"]}
+            options={["Within a month", "1-3 months", "3-6 months", "No fixed date"]}
           />
           <SelectField
             label="Budget range"
             name="budgetRange"
-            options={["Under £500", "£500–£2,000", "£2,000–£5,000", "£5,000+", "Not sure yet"]}
+            options={["Under £500", "£500-£2,000", "£2,000-£5,000", "£5,000+", "Not sure yet"]}
           />
         </fieldset>
 

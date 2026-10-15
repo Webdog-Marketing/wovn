@@ -80,6 +80,9 @@ export async function createEnquiry(payload: EnquiryPayload) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
+      // typecast lets Airtable add a missing dropdown option (e.g. a budget band)
+      // instead of rejecting the whole enquiry.
+      typecast: true,
       fields: {
         "Organisation name": payload.organisationName,
         "Organisation type": payload.organisationType,

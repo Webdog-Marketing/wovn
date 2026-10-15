@@ -3,16 +3,22 @@ import type { EnquiryPayload } from "@/lib/airtable";
 const apiKey = process.env.RESEND_API_KEY;
 const notificationEmail = process.env.ENQUIRY_NOTIFICATION_EMAIL;
 
-export async function sendEnquiryNotification(payload: EnquiryPayload) {
+// Returns true if the email was sent. savedToAirtable=false marks the email so the
+// enquiry can be added to Airtable by hand if the database was unavailable.
+export async function sendEnquiryNotification(
+  payload: EnquiryPayload,
+  savedToAirtable = true
+): Promise<boolean> {
   if (!apiKey || !notificationEmail) {
     // Not configured yet — skip silently rather than breaking the enquiry submission.
     console.warn(
       "Skipping enquiry email: missing RESEND_API_KEY or ENQUIRY_NOTIFICATION_EMAIL"
     );
-    return;
+    return false;
   }
 
   const html = `
+    ${savedToAirtable ? "" : "<p><strong>This enquiry could NOT be saved to Airtable. Please add it by hand.</strong></p>"}
     <h2>New enquiry: ${escapeHtml(payload.organisationName)}</h2>
     <p><strong>Type:</strong> ${escapeHtml(payload.organisationType)}</p>
     <p><strong>Contact:</strong> ${escapeHtml(payload.contactName)} — ${escapeHtml(payload.email)} ${payload.phone ? `— ${escapeHtml(payload.phone)}` : ""}</p>
@@ -25,6 +31,7 @@ export async function sendEnquiryNotification(payload: EnquiryPayload) {
     <p><strong>Budget:</strong> ${escapeHtml(payload.budgetRange)}</p>
   `;
 
+  try {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -36,7 +43,7 @@ export async function sendEnquiryNotification(payload: EnquiryPayload) {
       // "WOVN enquiries <enquiries@wovn.club>"
       from: "WOVN enquiries <onboarding@resend.dev>",
       to: [notificationEmail],
-      subject: `New enquiry: ${payload.organisationName}`,
+      subject: `${savedToAirtable ? "" : "[Not saved to Airtable] "}New enquiry: ${payload.organisationName}`,
       html,
     }),
   });
@@ -46,6 +53,12 @@ export async function sendEnquiryNotification(payload: EnquiryPayload) {
     // Log but don't throw — a failed notification email shouldn't fail the
     // whole request when the enquiry is already safely saved in Airtable.
     console.error(`Resend error: ${res.status} ${text}`);
+    return false;
+  }
+  return true;
+  } catch (err) {
+    console.error("Resend request failed:", err);
+    return false;
   }
 }
 
