@@ -4,6 +4,8 @@ import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import CookieConsent from "@/components/CookieConsent";
+import FormaConnectorScript from "next/script";
+
 
 const display = Oswald({
   subsets: ["latin"],
@@ -53,7 +55,9 @@ export default function RootLayout({
         <main>{children}</main>
         <Footer />
         <CookieConsent />
-      </body>
+      
+<FormaConnectorScript id="forma-connector" data-forma-connector="1" src="https://formacms.app/visual-cms.js" strategy="afterInteractive" data-editor="https://formacms.app" data-content="/forma/content.json" />
+</body>
     </html>
   );
 }

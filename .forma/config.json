@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "repository": "Webdog-Marketing/wovn",
+  "root": "",
+  "framework": "Next.js · App Router",
+  "entry": "app/layout.tsx",
+  "publicDir": "public",
+  "siteUrl": "https://wovn.club/",
+  "editorOrigin": "https://formacms.app",
+  "contentPath": "public/forma/content.json"
+}
