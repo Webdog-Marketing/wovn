@@ -56,7 +56,7 @@ export default function RootLayout({
         <Footer />
         <CookieConsent />
       
-<FormaConnectorScript id="forma-connector" data-forma-connector="1" src="https://formacms.app/visual-cms.js" strategy="afterInteractive" data-editor="https://formacms.app" data-content="/forma/content.json" />
+<FormaConnectorScript id="forma-connector" data-forma-connector="1" src="https://formacms.app/visual-cms.js" strategy="afterInteractive" data-editor="https://formacms.app" data-content="/forma/content.json" data-live="https://formacms.app/api/content?site=8NM818aMws80u9tZ2JsQ5oRr7J85FrE7so8RzW5E9E0" />
 </body>
     </html>
   );

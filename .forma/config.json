@@ -7,5 +7,6 @@
   "publicDir": "public",
   "siteUrl": "https://wovn.club/",
   "editorOrigin": "https://formacms.app",
-  "contentPath": "public/forma/content.json"
+  "contentPath": "public/forma/content.json",
+  "liveSiteId": "8NM818aMws80u9tZ2JsQ5oRr7J85FrE7so8RzW5E9E0"
 }
