@@ -35,6 +35,8 @@ export type ShopifyProduct = {
   handle: string;
   title: string;
   description: string;
+  // true if at least one variant (size) can be bought
+  availableForSale: boolean;
   featuredImage: { url: string; altText: string | null } | null;
   priceRange: {
     minVariantPrice: { amount: string; currencyCode: string };
@@ -62,6 +64,7 @@ const COLLECTION_QUERY = `
           handle
           title
           description
+          availableForSale
           featuredImage {
             url
             altText

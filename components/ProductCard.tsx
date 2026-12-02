@@ -11,8 +11,9 @@ export default function ProductCard({ product }: { product: ShopifyProduct }) {
     currency: product.priceRange.minVariantPrice.currencyCode,
   }).format(minAmount);
 
-  const variant = product.variants.nodes[0];
-  const inStock = variant?.availableForSale ?? false;
+  // Sold out only when every size is sold out, not just the first variant.
+  const inStock =
+    product.availableForSale ?? product.variants.nodes.some((v) => v.availableForSale);
   const productUrl = getProductUrl(product.handle);
 
   return (
