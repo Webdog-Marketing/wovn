@@ -40,14 +40,39 @@ export async function getAllClients(): Promise<ClientRecord[]> {
 
   const json = await res.json();
 
-  return json.records.map((r: { fields: Record<string, string> }) => ({
-    slug: r.fields["Slug"],
-    name: r.fields["Name"],
-    category: r.fields["Category"],
-    shopifyCollectionHandle: r.fields["Shopify collection handle"],
-    heroCopy: r.fields["Hero copy"],
-    heroImageUrl: r.fields["Hero image URL"],
-  }));
+  const fromAirtable: ClientRecord[] = json.records
+    .map((r: { fields: Record<string, string> }) => ({
+      slug: (r.fields["Slug"] ?? "").trim(),
+      name: (r.fields["Name"] ?? "").trim(),
+      category: r.fields["Category"] ?? "",
+      shopifyCollectionHandle: (r.fields["Shopify collection handle"] ?? "").trim(),
+      heroCopy: r.fields["Hero copy"] ?? "",
+      heroImageUrl: r.fields["Hero image URL"],
+    }))
+    // Skip half-filled or blank Airtable rows, which otherwise render an empty
+    // card linking to /shops/undefined.
+    .filter((c: ClientRecord) => c.slug && c.name && c.shopifyCollectionHandle);
+
+  return withFallbackClients(fromAirtable);
+}
+
+// Shops that should always appear, even before (or without) an Airtable row.
+// If Airtable has a row with the same slug, Airtable wins, so copy can still be
+// edited there.
+const FALLBACK_CLIENTS: ClientRecord[] = [
+  {
+    slug: "kiribati-islands-football-federation",
+    name: "Kiribati Islands Football Federation",
+    category: "Federation",
+    shopifyCollectionHandle: "kiribati-islands-football-federation",
+    heroCopy:
+      "The official WOVN x Kiribati Islands Football 2027 kit. Profits support the development of football in Kiribati.",
+  },
+];
+
+export function withFallbackClients(clients: ClientRecord[]): ClientRecord[] {
+  const have = new Set(clients.map((c) => c.slug));
+  return [...clients, ...FALLBACK_CLIENTS.filter((c) => !have.has(c.slug))];
 }
 
 export async function getClientBySlug(slug: string): Promise<ClientRecord | null> {

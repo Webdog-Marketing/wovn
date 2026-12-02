@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Photo from "@/components/Photo";
 import StitchDivider from "@/components/StitchDivider";
-import { getAllClients, type ClientRecord } from "@/lib/airtable";
+import { getAllClients, withFallbackClients, type ClientRecord } from "@/lib/airtable";
 import { getHero, getPhotos } from "@/lib/photos";
 import { STORIES } from "@/content/stories";
 
@@ -9,8 +9,8 @@ async function getClientsSafely(): Promise<ClientRecord[]> {
   try {
     return await getAllClients();
   } catch {
-    // Airtable isn't reachable in this environment, so fail soft and still render the page.
-    return [];
+    // Airtable isn't reachable (or over quota), so fail soft and still show the built-in shops.
+    return withFallbackClients([]);
   }
 }
 

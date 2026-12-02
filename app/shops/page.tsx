@@ -1,10 +1,15 @@
 import Link from "next/link";
-import { getAllClients } from "@/lib/airtable";
+import { getAllClients, withFallbackClients, type ClientRecord } from "@/lib/airtable";
 
 export const metadata = { title: "Club shops | WOVN" };
 
 export default async function ShopsIndexPage() {
-  const clients = await getAllClients();
+  let clients: ClientRecord[];
+  try {
+    clients = await getAllClients();
+  } catch {
+    clients = withFallbackClients([]);
+  }
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-16">
